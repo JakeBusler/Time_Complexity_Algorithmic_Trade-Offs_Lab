@@ -1,0 +1,84 @@
+======================================================================================
+                    ALGORITHMIC TRADEOFFS STUDY
+======================================================================================
+
+======================================================================================
+  PERFORMANCE STUDY: N = 50 Products
+======================================================================================
+
+[1] SORTING / INSERTION COST COMPARISON (Work to build a sorted list)
+--------------------------------------------------------------------------------------
+  Method (O-Complexity)        | Total Comparisons | Average Comparisons per Item
+--------------------------------------------------------------------------------------
+  A. Sequential Insertion (O(N^2))|              1225 |                        24.50
+  B. Batch Sort (O(N log N))   |               154 |                         3.08
+--------------------------------------------------------------------------------------
+
+[2] SEARCH COST COMPARISON (Based on 1000 Randomized Runs)
+--------------------------------------------------------------------------------------
+  Algorithm (O-Complexity)     | Empirical Average | Theoretical Average/Worst
+--------------------------------------------------------------------------------------
+  A. Linear Search (O(N))      |             26.01 |                        25.00 (N/2)
+  B. Binary Search (O(log N))  |              8.69 |                        12.00 (~2 * log2(N))
+--------------------------------------------------------------------------------------
+
+**Conclusion for N=50**
+  Efficiency Gain (Linear/Binary): 3.0x
+  Overall Trade-Off: 
+    - **Initial Load:** Batch sorting (O(N log N)) is far more efficient than sequential insertion (O(N^2)).
+    - **Search Time:** Once sorted, Binary Search (O(log N)) offers vastly superior performance over Linear Search (O(N)).
+
+======================================================================================
+  PERFORMANCE STUDY: N = 500 Products
+======================================================================================
+
+[1] SORTING / INSERTION COST COMPARISON (Work to build a sorted list)
+--------------------------------------------------------------------------------------
+  Method (O-Complexity)        | Total Comparisons | Average Comparisons per Item
+--------------------------------------------------------------------------------------
+  A. Sequential Insertion (O(N^2))|            124750 |                       249.50
+  B. Batch Sort (O(N log N))   |              3077 |                         6.15
+--------------------------------------------------------------------------------------
+
+[2] SEARCH COST COMPARISON (Based on 1000 Randomized Runs)
+--------------------------------------------------------------------------------------
+  Algorithm (O-Complexity)     | Empirical Average | Theoretical Average/Worst
+--------------------------------------------------------------------------------------
+  A. Linear Search (O(N))      |            251.20 |                       250.00 (N/2)
+  B. Binary Search (O(log N))  |             15.00 |                        18.00 (~2 * log2(N))
+--------------------------------------------------------------------------------------
+
+**Conclusion for N=500**
+  Efficiency Gain (Linear/Binary): 16.8x
+  Overall Trade-Off: 
+    - **Initial Load:** Batch sorting (O(N log N)) is far more efficient than sequential insertion (O(N^2)).
+    - **Search Time:** Once sorted, Binary Search (O(log N)) offers vastly superior performance over Linear Search (O(N)).
+
+======================================================================================
+  PERFORMANCE STUDY: N = 2000 Products
+======================================================================================
+
+[1] SORTING / INSERTION COST COMPARISON (Work to build a sorted list)
+--------------------------------------------------------------------------------------
+  Method (O-Complexity)        | Total Comparisons | Average Comparisons per Item
+--------------------------------------------------------------------------------------
+  A. Sequential Insertion (O(N^2))|           1999000 |                       999.50
+  B. Batch Sort (O(N log N))   |             16319 |                         8.16
+--------------------------------------------------------------------------------------
+
+[2] SEARCH COST COMPARISON (Based on 1000 Randomized Runs)
+--------------------------------------------------------------------------------------
+  Algorithm (O-Complexity)     | Empirical Average | Theoretical Average/Worst
+--------------------------------------------------------------------------------------
+  A. Linear Search (O(N))      |           1011.54 |                      1000.00 (N/2)
+  B. Binary Search (O(log N))  |             18.95 |                        22.00 (~2 * log2(N))
+--------------------------------------------------------------------------------------
+
+**Conclusion for N=2000**
+  Efficiency Gain (Linear/Binary): 53.4x
+  Overall Trade-Off: 
+    - **Initial Load:** Batch sorting (O(N log N)) is far more efficient than sequential insertion (O(N^2)).
+    - **Search Time:** Once sorted, Binary Search (O(log N)) offers vastly superior performance over Linear Search (O(N)).
+
+
+STUDY COMPLETE: All dynamically allocated memory has been successfully released.

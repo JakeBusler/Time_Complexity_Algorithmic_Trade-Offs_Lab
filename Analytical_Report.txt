@@ -1,0 +1,62 @@
+Algorithmic Complexity Lab: Analytical Report
+
+Part 1: Analyzing Search Complexity (O(log N) vs. O(N))
+
+1.
+   a. For N = 2000 products, the Empirical Average number of comparisons required by Linear Search was 1011.54 comparisons.
+   b. For N = 2000 products, the Empirical Average number of comparisons required by Binary Search was 18.95 comparisons.
+   c. Based on the Conclusion section for N = 2000, Binary Search is 53.4x more efficient than Linear Search (1011.54 / 18.95 = 53.4). In large-scale applications with millions or billions of records, O(N) linear search scales directly with dataset size and becomes prohibitively slow under high query volume, whereas O(log N) binary search keeps per-query comparisons tiny (tens of comparisons even for millions of items), preserving low latency and system throughput.
+
+2.
+   a. When the dataset size increased tenfold from N = 50 to N = 500, Linear Search's Empirical Average comparisons increased from 26.01 to 251.20—roughly a 10x increase (251.20 / 26.01 = 9.66x), directly matching the 10x growth in N.
+   b. When the dataset size increased tenfold from N = 50 to N = 500, Binary Search's Empirical Average comparisons increased from 8.69 to 15.00, an increase of 6.31 comparisons.
+   c. O(N) growth is linear: multiplying the input size by a factor k multiplies the work by roughly k. By contrast, O(log N) growth is logarithmic: each doubling of the dataset adds only a constant amount of work (1 loop iteration, or at most 2 comparisons in SearchLab::binarySearch). As a result, a massive 10x increase in data causes Linear Search to do ~10x more work, while Binary Search only needs a small constant number of extra comparisons (~2 * log2(10) ≈ 6.64).
+
+3.
+   In SearchLab::linearSearch (SearchLab.cpp), the comparison counter increments once per loop iteration right before checking the product ID:
+       result.comparisons++;
+       if (p->getProductId() == targetId) { ... }
+   Because runBatchTest selects an existing target item uniformly at random across all N positions (index 0 through N - 1), the target is equally likely to require 1, 2, ..., or N comparisons. The expected value over all N equally likely positions is (1 + 2 + ... + N) / N = (N + 1) / 2, which approximates N / 2 (e.g., 25.00 for N = 50, 250.00 for N = 500, and 1000.00 for N = 2000).
+
+Part 2: Analyzing Sorting and Insertion Costs (O(N^2) vs. O(N log N))
+
+4.
+   a. For N = 500, Sequential Insertion required 124,750 total comparisons while Batch Sort required 3,077 total comparisons. Sequential Insertion was 40.54 times more costly than Batch Sort (124,750 / 3,077 = 40.54).
+   b. For N = 2000, Sequential Insertion required 1,999,000 total comparisons while Batch Sort required 16,319 total comparisons. Sequential Insertion was 122.49 times more costly than Batch Sort (1,999,000 / 16,319 = 122.49). As N quadrupled from 500 to 2000, the cost ratio roughly tripled (from 40.54x to 122.49x) because O(N^2) grows quadratically while O(N log N) grows much more slowly.
+
+5.
+   a. In generateSortedData (main.cpp), products are inserted in ascending ID order (1 to N). Inside SearchLab::insertProduct (SearchLab.cpp), the while loop scans from the start of products_ until it finds an ID >= the new product's ID or reaches products_.end(). Because every new ID is larger than all existing IDs, the 1st item requires 0 comparisons, the 2nd requires 1, the 50th requires 49, and the Nth requires N - 1 comparisons. Summing 0 + 1 + ... + (N - 1) gives N(N - 1) / 2 total comparisons, so the average per item is (N - 1) / 2 ≈ N / 2 (observed: 24.50 for N = 50, 249.50 for N = 500, and 999.50 for N = 2000).
+   b. At N = 50, the difference between O(N^2) and O(N log N) is relatively modest (1,225 vs. 154 comparisons, or 7.95x). Because N scales quadratically in O(N^2), increasing N by 40x (from 50 to 2000) multiplies Sequential Insertion work by ~1,632x (from 1,225 to 1,999,000), whereas Batch Sort O(N log N) only grows by ~106x (from 154 to 16,319), making the cost gap dramatic at N = 2000 (122.49x).
+
+6.
+   In main.cpp (inside runPerformanceTest), the call `batchSortTestLab.batchSort();` triggers the O(N log N) sorting cost. Inside SearchLab::batchSort() (SearchLab.cpp), the C++ standard library function `std::sort` (`std::sort(products_.begin(), products_.end(), ...)`) performs the bulk of the comparisons via its lambda comparator.
+
+Part 3: The Algorithmic Trade-Off (Synthesis)
+
+7.
+   a. For loading 10,000 products once per day and performing 100,000 searches, I recommend Batch Sort (O(N log N)) followed by Binary Search (O(log N)). Batch Sort loads 10,000 items in O(N log N) (~1.3 x 10^5 comparisons) instead of O(N^2) Sequential Insertion (~5 x 10^7 comparisons), and the one-time sort cost is amortized across 100,000 daily searches that each take O(log N) (~27 comparisons worst-case) instead of O(N) (~5,000 comparisons average).
+   b. If the data changes every second with frequent insertions and searches, O(N^2) sequential insertion (O(N) per insert) and O(N) linear search are both too slow, and re-running an O(N log N) batch sort on every update is also too expensive. Instead, a self-balancing binary search tree (such as a Red-Black Tree / std::map or AVL tree, giving O(log N) insertion, deletion, and search) or a hash table (std::unordered_map, giving O(1) average insertion and search) would handle constant updates and lookups efficiently.
+
+Part 4: Code Trace Questions
+
+8.
+   In main.cpp, the function `generateSortedData(int N, SearchLab& lab)` sets up the test data for the Sequential Insertion scenario (Scenario A). The specific line of code where the raw C++ pointer to a new Product object is first created using `new` is:
+       Product* p = new Product(id, name, price, true);
+
+9.
+   Raw pointer cleanup is performed in `SearchLab.cpp` inside `SearchLab::clearData()` (which is called by the destructor `SearchLab::~SearchLab()`). The single line of code responsible for freeing each `Product*` object is:
+       delete p; // CRITICAL: Explicitly delete the raw pointer
+   This satisfies the C++ Rule of Three (explicitly implemented in SearchLab.h/.cpp via the custom destructor `~SearchLab()` and deleted copy constructor and copy assignment operator to safely manage dynamically allocated raw pointers).
+
+10.
+    In `SearchLab::runBatchTest` (`SearchLab.cpp`), `std::rand() % products_.size()` generates a uniformly random valid index in `[0, products_.size() - 1]` to select a random product ID for each search trial. This is crucial for the integrity of the Linear Search average because Linear Search's comparison count depends directly on the target's position (1 comparison at index 0 up to N comparisons at index N - 1); sampling uniformly across the entire array ensures the empirical average reflects the true average-case complexity (~N / 2) rather than being skewed by fixed or clustered positions.
+
+Part 5: Data Visualization and Curve Analysis
+
+11.
+   a. See attached chart: `sorting_cost_chart.png` (Line Chart of Total Comparisons vs. Dataset Size N for Sequential Insertion and Batch Sort, with a Logarithmic Y-Axis).
+   b. A logarithmic Y-axis is essential because Sequential Insertion reaches 1,999,000 comparisons at N = 2000 while Batch Sort is only 16,319 (and 154 at N = 50). On a linear scale, the Batch Sort curve and all N = 50 values would be compressed flat against the bottom axis and unreadable. The logarithmic scale spans multiple orders of magnitude cleanly, clearly showing that O(N^2) climbs steeply across orders of magnitude while O(N log N) remains orders of magnitude lower and grows much more gradually.
+
+12.
+   a. See attached chart: `searching_cost_chart.png` (Line Chart of Empirical Average Comparisons vs. Dataset Size N for Linear Search and Binary Search, with a Linear Y-Axis).
+   b. On the linear Y-axis, the O(N) Linear Search curve rises sharply in a steep upward trajectory from 26.01 (N = 50) to 251.20 (N = 500) to 1011.54 (N = 2000). By contrast, the O(log N) Binary Search curve appears almost completely flat near the bottom of the chart, rising only from 8.69 to 15.00 to 18.95 across the same 40x increase in dataset size.
